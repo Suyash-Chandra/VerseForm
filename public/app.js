@@ -166,7 +166,13 @@ function startRequest(){
 }
 async function api(path,ctx){
  const res=await fetch(path,{signal:AbortSignal.any([ctx.signal,AbortSignal.timeout(34000)])});
- const data=await res.json();if(!res.ok)throw new Error(data.error||'The request failed. Try again.');return data;
+ if(!res.headers.get('content-type')?.includes('application/json')){
+  throw Error('Music API unavailable (HTTP '+res.status+'). Please try again shortly.');
+ }
+ let data;
+ try{data=await res.json()}catch{throw Error('The music service returned an invalid response. Please retry.')}
+ if(!res.ok)throw new Error(data?.error||'The request failed. Try again.');
+ return data;
 }
 function missing(title,artist,spotify,reason){
  renderSong({title,artist,spotify,kind:'missing',cues:[],duration:0,message:'Lyrics unavailable.',note:reason+' Search by song title and artist to choose a different listing.'});

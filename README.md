@@ -64,6 +64,12 @@ node scripts/test-spotify.mjs
 
 The test simulates the player and checks Spotify track routing, playlist order, preloading, skipping an unavailable song and applying the video offset. It does not test live YouTube playback.
 
+### Deploy to Vercel
+
+Import the repository with the project root set to the repository root. Leave the framework preset on **Other** and let [vercel.json](vercel.json) set the build command and output directory. The build creates the shared API module in `dist/server/api.js`. Vercel serves `public/` as static files and routes `/api/*` through the Node function in `api/[endpoint].js`.
+
+After deploying, open `/api/search?q=Husn` on your domain. A working deployment returns a JSON array. If you see a plain-text 404, check that the deployed branch includes the root `api/` directory and that Vercel runs the build. Run `node scripts/test-vercel.mjs` after building to check the adapter locally.
+
 ### Optional configuration
 
 The hosted worker accepts two optional environment bindings. The local preview calls the worker without bindings.

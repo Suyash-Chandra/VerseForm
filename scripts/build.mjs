@@ -13,4 +13,8 @@ await collect('public');
 await fs.mkdir('dist/server',{recursive:true});
 await fs.mkdir('dist/.openai',{recursive:true});
 await fs.copyFile('.openai/hosting.json','dist/.openai/hosting.json');
-await fs.writeFile('dist/server/index.js','const assets='+JSON.stringify(assets)+';\n'+await fs.readFile('public/links.js','utf8')+'\n'+await fs.readFile('public/lyric-match.js','utf8')+'\n'+await fs.readFile('catalog.mjs','utf8')+'\n'+await fs.readFile('open-audio.mjs','utf8')+'\n'+await fs.readFile('video-catalog.mjs','utf8')+'\n'+await fs.readFile('worker.mjs','utf8'));
+const sources=['public/links.js','public/lyric-match.js','catalog.mjs','open-audio.mjs','video-catalog.mjs','worker.mjs'];
+const worker=(await Promise.all(sources.map(file=>fs.readFile(file,'utf8')))).join('\n');
+await fs.writeFile('dist/server/index.js','const assets='+JSON.stringify(assets)+';\n'+worker);
+// Avoid bundling the audio, images and fonts into the Vercel function.
+await fs.writeFile('dist/server/api.js','const assets={};\n'+worker);
